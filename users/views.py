@@ -1,0 +1,58 @@
+from django.shortcuts import render
+from rest_framework.views import APIView # importing the APIView
+from rest_framework.response import Response # importing the reponse
+from rest_framework import status # importing status to send status codes
+from .serializers import PortalUserSerializer # importing our custom user serializer.
+
+
+
+# View plays the role of a traffic controller and a direct communicator depending
+# # on the http method. So, in POST, PUT, PATCH... verbs, view takes the data, converts it to
+# python dictionary and hands it over to the serializer object. Now, from here the serializer checks
+# whether the data is valid, matches things, checks for choics with the model and everything
+# once assured, converts the dictionary to Python Object and writes it permanently to the DB.
+# If its a GET request, the view itself talks to the DB and gets the python object and 
+# hands it to the serializer, takes back the python dictionary, converts it to JSON and sends back to the client.
+# In delete too, it just orders the db to delete a record as per the request, no serializer involved.
+# Along with routing to the correct method, APIView does three other important things:
+# 1. It intercepts the JSON data before it reaches the method code, it parses it from JSON to a python
+# dictionary and attaches it to the request, which can be accessed using request.data
+# 2. It checks who the user is using JWT auth tokens.
+# 3. It also checks if the user has the required permissions to perform the task they are trying to do. For instance
+# , based on the role field.
+
+# the RegisterUserView is a class because DRF instantiates a new ViewObject for every request. So, 
+# that is why the view is a class based view. More importantly, we can only inherit from APIView class
+# if we are using a CBV, hence all features of APIView can be used only in CBVs.
+
+class RegisterUserView(APIView):
+
+    # All the POST request at the register endpoint will be redirected to this method.
+    def post(self, request):
+
+        # We instatiate a new serializer object and pass the python dictionary created by the 
+        # APIView (and attached to the request.)
+        serializer = PortalUserSerializer(data=request.data)
+
+        # Checking if the JSON data that came and got converted to dictionary is having any error or 
+        # problem, like usrename already existing, or password or email formatting issue.
+        if serializer.is_valid():
+
+            # If serializer found no issue, it converts the dictionary to Python Object 
+            # and writes it permanently to the database.
+            serializer.save()
+
+            # Very important Industry standard best practice: Whenever a new post request is fulfilled, 
+            # we should return the newly created data to the client back, because:
+            # A. it is freshly created, whole object (not same as request.data, which has partial data), 
+            # , containing the id, name and even the fields that aren't entered by user (not the ones which are not exposed.)
+            # B. The client may require to show the profile page, say, so they will need the ID of the object created. So to avoid
+            # any new complex search query, we already hand this over to them with the full object, along with the status code.
+            # So, this dictionary will go to the view, which again turns it into JSON format.
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        # If any problem is there with the inbound JSON data, serializer doesn't touch the DB.
+        # And sends in detail errors in a dictionary and list combo format.
+        # Example: {'username': ['Enter a username'], 'emai':['Enter a valid email']}. Also, list is used as there can be multiple 
+        # errors per field.
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
