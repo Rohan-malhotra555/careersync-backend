@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     # and we are registering it here, so now DJ should recognize it.
     'rest_framework', 
     'users', # similarly, we are registering our custom app 'users' so that DJ recognizes it too.
+    'jobs', # new app, so registering it here.
 ]
 
 MIDDLEWARE = [
@@ -114,7 +115,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Kolkata'
 
 USE_I18N = True
 
@@ -125,3 +126,19 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+
+# REST_FRAMEWORK is the global config dictionary where all the settings and configurations for DRF are 
+# mentioned. Whenever DRF boots up, it checks this dictionary for all the global configs.
+REST_FRAMEWORK = {
+
+    # The below class tell DRF that whenever a request hits any APIVIEW, use the following 
+    # mentioned tool to authenticate and authorize the user.
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        # This is the exact file path inside the simple-jwt package we just installed. It points to 
+        # a class that knows exactly how to chop the signature away, calcuate the digest with secret key
+        # and then compare with the JWT's signature.
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    )
+
+}

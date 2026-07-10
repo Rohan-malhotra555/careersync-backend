@@ -18,8 +18,8 @@ class PortalUser(AbstractUser):
     # value is ALL_CAPS as it is a CONSTANT and is used in the database, in the API JSONs, 
     # basically, it's the prime value, being used everywhere. Then why RHS, because its the 
     # human readable form, basically used in the admin panel, DJ renders this RHS value to show 
-    # the value ofchoic field of a particular record of user to the dev. Importantly, in API POST req. JSONs,
-    # if the LHS value is not present in the payload or if it is the RHS value, the request is rejected
+    # the value of choice field of a particular record of user to the dev. Importantly, in API POST req. JSONs,
+    # if the LHS value is not present in the payload or if it is the RHS value that is present, the request is rejected
     # by DJ.
 
     # Think of it as: (Main value, admin panel display value).

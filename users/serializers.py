@@ -6,14 +6,14 @@ from django.contrib.auth import get_user_model # importing the current active us
 # .ModelSerializer: This is a serializer class that provides three things to us
 # which we can directly use in our serializers, preventing code repetition and promoting
 # DRY principle. 
-# 1. Provides the translation from Python Object to JSON and vice versa.
+# 1. Provides the translation from Python Object to python dictionary and vice versa.
 # 2. Provides the validation of data using .is_valid() during POST or PUT requests.
 # 3. Provides with the create() and update() methods, to create new records 
 # and alter existing records.
 
 # So simply speaking, serializer is the middleman between the main middleman, the API
-# and the database. It converts the python objects into JSON when data is outbound.
-# And, it converts the data back from JSON to Python objects when data is inbound.
+# and the database. It converts the python objects into python dictionary when data is outbound.
+# And, it converts the data back from dictionary to Python objects when data is inbound.
 # More to understand, the serializer below is doing the above two lines for the
 # PortalUser Model. It will convert the specified fields data as per the flow of data, in or out.
 class PortalUserSerializer(serializers.ModelSerializer):

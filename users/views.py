@@ -7,16 +7,16 @@ from .serializers import PortalUserSerializer # importing our custom user serial
 
 
 # View plays the role of a traffic controller and a direct communicator depending
-# # on the http method. So, in POST, PUT, PATCH... verbs, view takes the data, converts it to
+# on the http method. So, in POST, PUT, PATCH... verbs, view takes the data, converts it to
 # python dictionary and hands it over to the serializer object. Now, from here the serializer checks
-# whether the data is valid, matches things, checks for choics with the model and everything
+# whether the data is valid, matches things, checks for choics with the model and everything,
 # once assured, converts the dictionary to Python Object and writes it permanently to the DB.
 # If its a GET request, the view itself talks to the DB and gets the python object and 
 # hands it to the serializer, takes back the python dictionary, converts it to JSON and sends back to the client.
 # In delete too, it just orders the db to delete a record as per the request, no serializer involved.
 # Along with routing to the correct method, APIView does three other important things:
-# 1. It intercepts the JSON data before it reaches the method code, it parses it from JSON to a python
-# dictionary and attaches it to the request, which can be accessed using request.data
+# 1. It receives the python dictionary from DRF before it reaches the method code, which can be accessed using request.data 
+# and is given to the serializer.
 # 2. It checks who the user is using JWT auth tokens.
 # 3. It also checks if the user has the required permissions to perform the task they are trying to do. For instance
 # , based on the role field.
@@ -30,7 +30,7 @@ class RegisterUserView(APIView):
     # All the POST request at the register endpoint will be redirected to this method.
     def post(self, request):
 
-        # We instatiate a new serializer object and pass the python dictionary created by the 
+        # We instantiate a new serializer object and pass the python dictionary given by the 
         # APIView (and attached to the request.)
         serializer = PortalUserSerializer(data=request.data)
 
@@ -40,6 +40,10 @@ class RegisterUserView(APIView):
 
             # If serializer found no issue, it converts the dictionary to Python Object 
             # and writes it permanently to the database.
+            # The save method cleverly redirects requests between create and update. If the 
+            # request only contains request.data, it understands that this will be a POST request, and redirects it to
+            # the create() method. But if the request has an object instance plus the data, it redirects it to update 
+            # method() inside the serializer.
             serializer.save()
 
             # Very important Industry standard best practice: Whenever a new post request is fulfilled, 
@@ -49,6 +53,9 @@ class RegisterUserView(APIView):
             # B. The client may require to show the profile page, say, so they will need the ID of the object created. So to avoid
             # any new complex search query, we already hand this over to them with the full object, along with the status code.
             # So, this dictionary will go to the view, which again turns it into JSON format.
+            
+            # serializer.instance → model object (User)
+            # serializer.data → Python dictionary
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
         # If any problem is there with the inbound JSON data, serializer doesn't touch the DB.
