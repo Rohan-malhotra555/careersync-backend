@@ -1,5 +1,8 @@
 from rest_framework import viewsets # importing the viewsets to use the ModelViewSet
-from rest_framework.permissions import IsAuthenticatedOrReadOnly # importing the specific permission
+# from rest_framework.permissions import IsAuthenticatedOrReadOnly # importing the specific permission
+# Earlier we imported the above mentioned IsAuthenticatedOrReadOnly, but now we are importing 
+# the custom permissions class we created
+from .permissions import IsEmployerOwnerOrReadOnly 
 from .models import Job 
 from .serializers import JobSerializer
 
@@ -26,7 +29,10 @@ class JobViewSet(viewsets.ModelViewSet):
     # 'GET', then no validation of JWT is required (for guests users). But if the
     # request is having verb as an unsafe method, then the JWT is checked and if True, only
     # then the database is touched else Unauthorized or Forbidden code is returned.
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    # permission_classes = [IsAuthenticatedOrReadOnly] # The old permissions class config
+
+    # The new permissions configuration with custom class we wrote
+    permission_classes = [IsEmployerOwnerOrReadOnly]
 
     # Whenever Router creates URLs, it will use primary key (that is, integer id) of the DB to pass to the respective action.
     # And, the action will use this pk in its DB queries to search for the record, like job.objects.get(pk=...)

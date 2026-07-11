@@ -28,7 +28,7 @@ urlpatterns = [
     # So, include() unwraps the paths objects inside router.urls for urlpatterns to process them easily.
 
     # By default, DefaultRouter creates only two URLs, the collection URL with the prefix, that is, 
-    # /api/jobs/ and the details URL, that is the /api/jobs/<slug>.Now, it will add a new URL only if we write a custom 
+    # /api/jobs/ and the details URL, that is the /api/jobs/<slug>. Now, it will add a new URL only if we write a custom 
     # action in our viewset.
     path('', include(router.urls)),
 ]
