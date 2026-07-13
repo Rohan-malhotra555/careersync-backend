@@ -12,12 +12,28 @@ from rest_framework.routers import DefaultRouter
 # -points on http://127.0.0.1:8000/api when we run the server. SimpleRouter just generates the URLs, not this.
 router = DefaultRouter()
 
+
+# -----------------------------------------
+#         JOB ROUTER REGISTRATION
+# -----------------------------------------
+
+
 # Now, we are registering or simply putting our viewset into the router. Along with that, we pass the prefix,
 # which is basically the starting part of the url endpoint for this app, and the basename, which can be used by us
 # and drf to refer to this url inside the code.
 # r'' means raw string, which is basically a python best practice to avoid the situations like \n or other special characters.
 # It tells drf to consider and treat the prefix just as text and no other special meanings to be attached or made.
 router.register(r'jobs', views.JobViewSet, basename='job')
+
+
+# -----------------------------------------
+#         APPLICATION ROUTER REGISTRATION
+# -----------------------------------------
+
+# This is the router registration of the Application model, with the prefix in raw string form, the ApplicationViewset and the basename.
+router.register(r'applications', views.ApplicationViewSet, basename='application')
+
+
 
 # urlpatterns: the list of paths that map endpoints to specifc views.
 # It expects a list of paths.
@@ -32,3 +48,9 @@ urlpatterns = [
     # action in our viewset.
     path('', include(router.urls)),
 ]
+
+
+
+
+
+

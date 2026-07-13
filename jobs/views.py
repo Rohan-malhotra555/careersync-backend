@@ -2,12 +2,19 @@ from rest_framework import viewsets # importing the viewsets to use the ModelVie
 # from rest_framework.permissions import IsAuthenticatedOrReadOnly # importing the specific permission
 # Earlier we imported the above mentioned IsAuthenticatedOrReadOnly, but now we are importing 
 # the custom permissions class we created
-from .permissions import IsEmployerOwnerOrReadOnly 
-from .models import Job 
-from .serializers import JobSerializer
+from .permissions import IsEmployerOwnerOrReadOnly
+from rest_framework.permissions import IsAuthenticated
+from .models import Job, Application 
+from .serializers import JobSerializer, ApplicationSerializer
+from django.db import IntegrityError
+from rest_framework.exceptions import ValidationError
 
 
 # Create your views here.
+
+# -----------------------------------------
+#            JOB VIEWSET
+# -----------------------------------------
 
 # ModelViewSet is a pre-written class in DJ that provides us with the built-in CRUD operations.
 # Instead of re-writing the same lines for get(), post()...., we just need to pass it
@@ -58,3 +65,70 @@ class JobViewSet(viewsets.ModelViewSet):
     
 
 
+# -----------------------------------------
+#           APPLICATION VIEWSET
+# -----------------------------------------
+
+# This is the viewset for the Application model.
+class ApplicationViewSet(viewsets.ModelViewSet):
+
+    # Configuring the serializer class and the permissions.
+    serializer_class = ApplicationSerializer
+
+    # Here, we are using IsAuthenticated which means, the user should be authenticated for all the requests, whether its
+    # a SAFE METHOD or an UNSAFE METHOD, they need to get their JWT verified each n every time.
+    permission_classes = [IsAuthenticated]
+
+    # This is very important here. Now, before get_queryset(self) method, we need to know that whenever a request comes up to the 
+    # viewset, it doesn't directly jump to the queryset variable to lookup for the data scope. It first goes to the def_queryset()
+    # method. The get_queryset() method is the main worker here, which by default, passes whatever is given in the queryset variable
+    # as the database scope for this viewset. Now, we cannot hardcode the queryset or the database scope here, because of two situations.
+    # 1. an applicant can view all other applicants' applications and their data.
+    # 2. an employer can see the applications submitted to their competitors' jobs.
+    # To avoid this, we overrid the get_queryset(self) method, with our custom logic to prevent these data privacy breaches.
+    def get_queryset(self):
+
+        user = self.request.user
+
+        # Here, firstly we check, if the requesting user's role is an applicant, we only pass those applications for the jobs that they 
+        # have applied.
+        if user.role == 'APPLICANT':
+
+            return Application.objects.filter(applicant=user)
+        
+        # Similarly, we check if the requesting user is an employer, then we send them only those applications that have been submitted for the 
+        # jobs that they have created.
+        elif user.role == 'EMPLOYER':
+
+            return Application.objects.filter(job__employer=user)
+        
+        # Else, if the role is not in any of the two options, we return nothing, but safely, to avoid crashing the server.
+        else:
+
+            return Application.objects.none()
+        
+    
+    # Last but not least. We have to provide the applicant by ourselves because the DB needs it mandatorily but we are not accepting
+    # it's value from the outside world. It's set to be read only. So, just like we did above in the Job viewset, we are overriding the 
+    # perform_create method and passing the applicant to be the requesting user just before the request hits the database.
+    def perform_create(self, serializer):
+
+        # We have used a try except block here because without this, the server was giving a 500 internal server error instead of a 400 bad request.
+        # So basically, the thing is that whenever a request comes in, it is first validated by the Serializer. But in our case, we hid the applicant 
+        # field from the user for anti-forgery purposes. Now, the serializer didn't even know who the applicant is before we saved it manually into 
+        # the database by the serializer.save() command. So, Postgresql received the SQL query and found that is a duplicate request. So, it raised an 
+        # ugly IntegrityError. This went straight to the View which didn't know what to do, hence caused the server crash.
+
+        # Now, to tackle this, we are using the try and except block, which works as follows.
+        # 1. The main (but dangerous) code goes into the try block. Now, if it executes correctly, Bingo! But if not, then the IntegrityError (here) is
+        # generated and thrown into the air. It looks for a corresponding except block, which it founds in the form of except IntegrityError:
+        # Then comes raise ValidationError, which simply means, 'raise' an error intentionally which here is the ValidationError, a special tool that is used
+        # to be the 'Translator'. On triggering the ValidationError, DRF catches it before it reaches the top and crashes the server. It recognizes it and does
+        # two things: 1. Package it into clean JSON and 2. Stamp a 400 Bad Request status code onto it. 
+        try:
+
+            serializer.save(applicant=self.request.user)
+
+        except IntegrityError:
+
+            raise ValidationError({"detail":"you already applied for this job."})
