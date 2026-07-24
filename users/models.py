@@ -33,6 +33,14 @@ class PortalUser(AbstractUser):
     # should get the least priviledges and can't alter, delete or manipulate any jobs that an employer can.
     role = models.CharField(max_length = 20, choices = ROLE_CHOICES, default='APPLICANT')
 
+    # here, we are adding the image field. This field is specifically created to accept image files from clients. But, very important
+    # to know that it requires the Pillow tool to accept, validate and store the images and read their dimensions, compress (if) and for other 
+    # features.
+    # 'upload_to' simply means, create (if not existing) a new folder inside the media (MEDIA_ROOT) folder and then store this model's images there.
+    # null = True means the database can accept no value for this field and hence store Null as value there and blank = True means, this field can be left
+    # empty by the user if they don't wish to upload the Profile picture while registering.
+    profile_picture = models.ImageField(upload_to='profile_picture/', null=True, blank=True)
+
 
     def __str__(self):
 

@@ -2,9 +2,14 @@ from django.shortcuts import render
 from rest_framework.views import APIView # importing the APIView
 from rest_framework.response import Response # importing the reponse
 from rest_framework import status # importing status to send status codes
-from .serializers import PortalUserSerializer # importing our custom user serializer.
+from .serializers import PortalUserSerializer, UserProfileSerializer # importing our custom user serializers.
+from rest_framework import generics
+from rest_framework.permissions import IsAuthenticated
 
 
+# -—————————————————————————————————————————————
+#          USER REGISTRATION VIEWSET
+# ——————————————————————————————————————————————
 
 # View plays the role of a traffic controller and a direct communicator depending
 # on the http method. So, in POST, PUT, PATCH... verbs, view takes the data, converts it to
@@ -63,3 +68,36 @@ class RegisterUserView(APIView):
         # Example: {'username': ['Enter a username'], 'emai':['Enter a valid email']}. Also, list is used as there can be multiple 
         # errors per field.
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+# -—————————————————————————————————————————————
+#            EDIT PROFILE VIEWSET
+# ——————————————————————————————————————————————
+
+# Creating a new viewset for the edit profile feature. This is because, we cannot use the user 
+# registration viewset as it doesn't validate the user's JWT, and hence, cannot identify which user
+# is trying to update the user profile.
+class UserProfileView(generics.RetrieveUpdateAPIView):
+
+    # We are not giving the queryset here because this viewset's actions, which are the retrieve, update and 
+    # partial_update, only requires the specific logged in user's DB record to show or edit that. Hence, we do it
+    # below and don't require the entire database or any queryset.
+
+    # Passing our new custom edit profile serializer.
+    serializer_class = UserProfileSerializer
+
+    permission_classes = [IsAuthenticated]
+
+    # Now, whenever retrieve, or update or partial_update receive any request to perform actions, they require the 
+    # specific model object to perform the requested action. Now, to fetch that record, they go to a method named get_object().
+    # By default, the url to fetch the profile (and as required by the viewset and its actions) inovlves the ID in the end of the url.
+    # Like /api/users/profile/5/. Now, get_object() takes this id as pk=5, searches the DB, fetches the record and gives it to the action.
+    # But, putting this id in the url creates two problems: IDOR and friction in the frontend. So, to avoid this, we override the get_object()
+    # method. By writing the below part, the url can be written statically, meaning, the backend has to the heavy lifting and frontend doesn't need
+    # to remember the id. So, as soon as JWT verifies the user, it attaches the user object to request as request.user
+    # And hence, instead of focusing on the url, the id and the queryset, the get_object() simply passes this request.user object which is the actual
+    # database record/model object representing the logged in user.
+    def get_object(self):
+
+        return self.request.user # returning the current logged in user.
+    

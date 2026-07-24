@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -126,6 +127,23 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+
+# -------------------------------
+#       MEDIA INTEGRATION 
+# -------------------------------
+
+# In order to make our server accept and serve files, we need two things, firstly, a place to store the physical 
+# file on our machine/computer. Secondly, a way to fetch that stored file, i.e., a url that can be called upon.
+
+# So, MEDIA_URL is the starting part of the url where the physical image files can be called upon by clients.
+# It means, any URL starting with '/media/' will be redirected to the MEDIA_ROOT folder, or simply, file from the root will be fetched
+# by DJ and served to the client.
+
+# This is the public facing endpoint, where the internet calls or requests for physical images.
+MEDIA_URL = '/media/' 
+# And this below, the root, is the folder where the physical images get stored when they are uploaded to the server (or website or anywhere by the client)
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 
 # REST_FRAMEWORK is the global config dictionary where all the settings and configurations for DRF are 

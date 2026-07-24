@@ -31,6 +31,11 @@ router.register(r'jobs', views.JobViewSet, basename='job')
 # -----------------------------------------
 
 # This is the router registration of the Application model, with the prefix in raw string form, the ApplicationViewset and the basename.
+# Also, it is important to know that, when we normally give the data scope using queryset variable in the viewset, the default router can easily 
+# create the internal names for both the urls it generates, meaning, the name = '' at the end of the path variable. But when we override the 
+# get_queryset() method, since the router cannot find the name of the model, it panics. Therefore, by writing basename='application', we are manually handing 
+# the Router the nametag it needs to generate names like application-list and application-detail for the URLs it generates.
+
 router.register(r'applications', views.ApplicationViewSet, basename='application')
 
 

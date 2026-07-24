@@ -82,7 +82,7 @@ class ApplicationViewSet(viewsets.ModelViewSet):
     # This is very important here. Now, before get_queryset(self) method, we need to know that whenever a request comes up to the 
     # viewset, it doesn't directly jump to the queryset variable to lookup for the data scope. It first goes to the def_queryset()
     # method. The get_queryset() method is the main worker here, which by default, passes whatever is given in the queryset variable
-    # as the database scope for this viewset. Now, we cannot hardcode the queryset or the database scope here, because of two situations.
+    # as the database scope for this viewset. Now, we cannot hardcode the ENTIRE queryset or the database scope here, because of two situations.
     # 1. an applicant can view all other applicants' applications and their data.
     # 2. an employer can see the applications submitted to their competitors' jobs.
     # To avoid this, we overrid the get_queryset(self) method, with our custom logic to prevent these data privacy breaches.
@@ -98,6 +98,8 @@ class ApplicationViewSet(viewsets.ModelViewSet):
         
         # Similarly, we check if the requesting user is an employer, then we send them only those applications that have been submitted for the 
         # jobs that they have created.
+        # Also, here we are using the dunder grappling hook, i.e., the __ (double underscore) technique. This simply means, swing from the current table
+        # to the table that is connected via this mentioned foreign key (the first field name before __) and then check for the mentioned field (the filed after __).
         elif user.role == 'EMPLOYER':
 
             return Application.objects.filter(job__employer=user)
@@ -121,9 +123,9 @@ class ApplicationViewSet(viewsets.ModelViewSet):
 
         # Now, to tackle this, we are using the try and except block, which works as follows.
         # 1. The main (but dangerous) code goes into the try block. Now, if it executes correctly, Bingo! But if not, then the IntegrityError (here) is
-        # generated and thrown into the air. It looks for a corresponding except block, which it founds in the form of except IntegrityError:
-        # Then comes raise ValidationError, which simply means, 'raise' an error intentionally which here is the ValidationError, a special tool that is used
-        # to be the 'Translator'. On triggering the ValidationError, DRF catches it before it reaches the top and crashes the server. It recognizes it and does
+        # generated and thrown into the air. It looks for a corresponding except block, which it found in the form of except IntegrityError:
+        # Then comes raise ValidationError, which simply means, if you found a floating integrity error, 'raise' an error intentionally which here is the ValidationError, 
+        # a special tool that is used to be the 'Translator'. On triggering the ValidationError, DRF catches it, before it reaches the top and crashes the server. It recognizes it and does
         # two things: 1. Package it into clean JSON and 2. Stamp a 400 Bad Request status code onto it. 
         try:
 

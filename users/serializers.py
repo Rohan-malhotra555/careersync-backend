@@ -1,6 +1,12 @@
 from rest_framework import serializers # importing serializers from DRF.
 from django.contrib.auth import get_user_model # importing the current active user model.
 
+
+
+# -—————————————————————————————————————————————
+#          USER REGISTRATION SERIALIZER
+# ——————————————————————————————————————————————
+
 # The outer class is used to create the serializer class and mainly to inherit
 # from the .ModelSerializer class.
 # .ModelSerializer: This is a serializer class that provides three things to us
@@ -69,4 +75,25 @@ class PortalUserSerializer(serializers.ModelSerializer):
         # we just return it back to the serializer so that it can create serializer.data to send the complete
         # pristine dictionary back to the view.
         return user
-    
+
+
+# -—————————————————————————————————————————————
+#          EDIT PROFILE SERIALIZER
+# ——————————————————————————————————————————————
+
+# Creating a edit profile serializer. It is important to note that we can (and should) create multiple
+# serializers for one single DB table/python model. So, here we are creating another serializer for the custom user 
+# table. We are doing that because the above user registration serializer exposes critical fields like role and password.
+# Which, we don't want to expose again, once we have taken its value. Now, this serializer will strictly expose only the 
+# name and profile picture fields, nothing else.
+class UserProfileSerializer(serializers.ModelSerializer):
+
+    class Meta:
+
+        model = get_user_model()
+
+        # Only exposing the name and profile_picture fields.
+        # This serializer will accpet and return values for only these. If a user sends a value to change their role from 
+        # applicant to employer, this serializer will completely ignore and drop it.
+        fields = ['username', 'first_name', 'last_name', 'profile_picture']
+

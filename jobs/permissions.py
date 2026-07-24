@@ -7,14 +7,14 @@ from rest_framework import permissions # The permissions library is the Master s
 # override both of these classes (The blank slate) with our own custom logic.
 class IsEmployerOwnerOrReadOnly(permissions.BasePermission):
 
-    # This is the method that checks Authorization at the Request Level. It has the method and the user
+    # This is the method that checks Authorization at the Request Level. It has the method (the http verb) and the user
     # that comes along with the request, as request.user and request.method
     # It runs on EVERY REQUEST, whether it is meant for collection URL or details URL.
     # Its job is to check if the request is a safe method (verb), then pass the request to the viewset.
     # And if it is an unsafe method request, then check the conditions, if True pass, else return False.
-    # Takes in three arguements, self, which is the specific instance of the custom perm. class that is currently
+    # Takes in three arguements, self, which is the specific instance of this custom perm. class that is currently
     # being operated on. Second, the request, which is the request object that holds the user, method and other things.
-    # Third is the view, which is passed even if not used sometimes because of the strict python syntax and logic,
+    # Third is the view, which is passed even if not used sometimes because of the strict python syntax and logic.
     # The view is sometimes used to write highly specific rules, like view.action == 'create'
     def has_permission(self, request, view):
 
