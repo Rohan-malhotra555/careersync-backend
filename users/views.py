@@ -86,10 +86,11 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
     # Passing our new custom edit profile serializer.
     serializer_class = UserProfileSerializer
 
+    # The user needs to be authenticated for both viewing and updating their profiles.
     permission_classes = [IsAuthenticated]
 
     # Now, whenever retrieve, or update or partial_update receive any request to perform actions, they require the 
-    # specific model object to perform the requested action. Now, to fetch that record, they go to a method named get_object().
+    # specific model object to perform the requested action on. Now, to fetch that record, they go to a method named get_object().
     # By default, the url to fetch the profile (and as required by the viewset and its actions) inovlves the ID in the end of the url.
     # Like /api/users/profile/5/. Now, get_object() takes this id as pk=5, searches the DB, fetches the record and gives it to the action.
     # But, putting this id in the url creates two problems: IDOR and friction in the frontend. So, to avoid this, we override the get_object()
@@ -99,5 +100,5 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
     # database record/model object representing the logged in user.
     def get_object(self):
 
-        return self.request.user # returning the current logged in user.
+        return self.request.user # returning the current logged in user entire object.
     

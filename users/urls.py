@@ -17,7 +17,7 @@ urlpatterns = [
     # in the the generics api views or normal apiviews, there are highly specific and only 1,2 or 3 
     # http verb methods available. Hence, it cannot generate URLs for them.
 
-    # path is used to route the specific urls to secific views.
+    # path is used to route the specific urls to specific views.
     # since we are using CBVs, we have to convert the view to FBV using .as_view() because
     # urls.py file was meant to match routes to functions, not classes.
     path('register/', views.RegisterUserView.as_view(), name="register"),

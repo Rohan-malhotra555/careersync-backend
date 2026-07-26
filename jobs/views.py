@@ -8,6 +8,7 @@ from .models import Job, Application
 from .serializers import JobSerializer, ApplicationSerializer
 from django.db import IntegrityError
 from rest_framework.exceptions import ValidationError
+from .pagination import JobCursorPagination
 
 
 # Create your views here.
@@ -48,6 +49,9 @@ class JobViewSet(viewsets.ModelViewSet):
     # and the actions will change their database queries to something like job.objects.get(slug=...). So, the router waits for and passes the 
     # string to the action which is then used to query the DB.
     lookup_field = 'slug'
+
+    # Here, we are using the custom Cursor Pagination class for the jobs app.
+    pagination_class = JobCursorPagination
 
     # Now, we know that the database requires a value for employer field for each record mandatorily.
     # But, we have explicitly blocked the client to send the value for this field. So, in order to avoid
@@ -108,6 +112,10 @@ class ApplicationViewSet(viewsets.ModelViewSet):
         else:
 
             return Application.objects.none()
+
+    # Reusing the JobCursorPagination class here becuase the application table also has the created_at field, hence it will work fine. The pagination class does not care
+    # about data, its just a math engine slicing up the data accordingly.
+    pagination_class = JobCursorPagination
         
     
     # Last but not least. We have to provide the applicant by ourselves because the DB needs it mandatorily but we are not accepting
